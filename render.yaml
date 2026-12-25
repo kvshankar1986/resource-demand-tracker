@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: resource-demand-tracker
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: DB_PATH
+        value: /app/data/tracker.db

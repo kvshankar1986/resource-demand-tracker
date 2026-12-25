@@ -1,0 +1,11 @@
+.git/
+.gitignore
+.dockerignore
+railway.json
+render.yaml
+start.bat
+tests/
+data/
+__pycache__/
+*.pyc
+.env*

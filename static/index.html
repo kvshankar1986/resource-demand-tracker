@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Resource Demand &amp; Fulfillment Tracker</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">DemandTrack</span>
+          <span class="brand-sub">Resource Fulfillment</span>
+        </div>
+      </div>
+
+      <div class="client-card">
+        <label class="client-label" for="clientNameInput">Client Account</label>
+        <div class="client-edit-row">
+          <input id="clientNameInput" type="text" class="client-input" placeholder="Client Name" />
+          <button id="saveClientBtn" class="icon-btn-sm" title="Save client name" aria-label="Save client name">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="20 6 9 17 4 12"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <nav class="nav-menu" aria-label="Primary Navigation">
+        <button class="nav-item active" data-page="home" id="navHome">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="9" rx="1"/>
+            <rect x="14" y="3" width="7" height="5" rx="1"/>
+            <rect x="14" y="12" width="7" height="9" rx="1"/>
+            <rect x="3" y="16" width="7" height="5" rx="1"/>
+          </svg>
+          <span>Home — Demand Summary</span>
+        </button>
+        <button class="nav-item" data-page="profiles" id="navProfiles">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+          <span>Profiles Directory</span>
+          <span class="nav-badge" id="navProfilesCount">0</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-section">
+        <div class="sidebar-section-title">Excel Quick Actions</div>
+        <a href="/api/template/download" class="sidebar-action-btn" download>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span>Download Excel Template</span>
+        </a>
+        <button class="sidebar-action-btn primary-tint" id="sidebarUploadBtn">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          <span>Upload Profiles (.xlsx)</span>
+        </button>
+      </div>
+
+      <div class="sidebar-footer">
+        <button class="text-btn" id="resetSampleBtn" title="Restore sample client data">Load Sample Data</button>
+        <span class="dot-sep">&bull;</span>
+        <button class="text-btn danger" id="clearAllBtn" title="Clear all requirements and profiles">Clear All</button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- ==================== PAGE 1: HOME — DEMAND SUMMARY ==================== -->
+      <section id="pageHome" class="page active">
+        <header class="page-header">
+          <div>
+            <div class="eyebrow" id="homeClientEyebrow">CLIENT ENGAGEMENT</div>
+            <h1>Resource Demand &amp; Fulfillment Summary</h1>
+            <p class="page-subtitle">Skills-wise demand targets and live candidate pipeline across all uploaded profiles.</p>
+          </div>
+          <div class="header-actions">
+            <a href="/api/export/summary" class="btn btn-secondary" download>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              Export Summary
+            </a>
+            <button class="btn btn-primary" id="openAddSkillBtn">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+              Add Skill Requirement
+            </button>
+          </div>
+        </header>
+
+        <!-- Overall KPI Cards -->
+        <div class="kpi-grid">
+          <div class="kpi-card kpi-total">
+            <div class="kpi-top">
+              <span class="kpi-label">Total Requirements</span>
+              <span class="kpi-pill neutral" id="kpiSkillsCount">0 skills</span>
+            </div>
+            <div class="kpi-value" id="kpiRequirements">0</div>
+            <div class="kpi-sub" id="kpiOpenGap">0 open positions remaining</div>
+          </div>
+
+          <div class="kpi-card kpi-onhand" data-quick-status="Profiles on Hand">
+            <div class="kpi-top">
+              <span class="kpi-label">Profiles on Hand</span>
+              <span class="status-dot dot-onhand"></span>
+            </div>
+            <div class="kpi-value" id="kpiOnHand">0</div>
+            <div class="kpi-sub">Ready / internal pipeline</div>
+          </div>
+
+          <div class="kpi-card kpi-eval" data-quick-status="Customer Evaluation">
+            <div class="kpi-top">
+              <span class="kpi-label">Customer Evaluation</span>
+              <span class="status-dot dot-eval"></span>
+            </div>
+            <div class="kpi-value" id="kpiEval">0</div>
+            <div class="kpi-sub">In client review / interview</div>
+          </div>
+
+          <div class="kpi-card kpi-rejected" data-quick-status="Rejected">
+            <div class="kpi-top">
+              <span class="kpi-label">Rejected</span>
+              <span class="status-dot dot-rejected"></span>
+            </div>
+            <div class="kpi-value" id="kpiRejected">0</div>
+            <div class="kpi-sub">Not selected / dropped</div>
+          </div>
+
+          <div class="kpi-card kpi-onboarding" data-quick-status="Onboarding">
+            <div class="kpi-top">
+              <span class="kpi-label">Onboarding</span>
+              <span class="kpi-pill success" id="kpiFulfillmentPct">0%</span>
+            </div>
+            <div class="kpi-value" id="kpiOnboarding">0</div>
+            <div class="kpi-sub">Selected / joining client</div>
+          </div>
+        </div>
+
+        <!-- Pipeline Visual Progress Bar -->
+        <div class="card pipeline-card">
+          <div class="pipeline-header">
+            <div>
+              <h2 class="card-title">Overall Fulfillment &amp; Pipeline Distribution</h2>
+              <p class="card-sub" id="pipelineSubtitle">0 of 0 requirements fulfilled (0%)</p>
+            </div>
+            <div class="pipeline-legend">
+              <span><i class="legend-swatch dot-onboarding"></i>Onboarding</span>
+              <span><i class="legend-swatch dot-eval"></i>Customer Evaluation</span>
+              <span><i class="legend-swatch dot-onhand"></i>Profiles on Hand</span>
+              <span><i class="legend-swatch dot-rejected"></i>Rejected</span>
+            </div>
+          </div>
+          <div class="stacked-bar" id="pipelineStackedBar" aria-label="Pipeline distribution bar"></div>
+        </div>
+
+        <!-- Skills-Wise Demand Table -->
+        <div class="card table-card">
+          <div class="table-toolbar">
+            <div>
+              <h2 class="card-title">Skills-Wise Demand &amp; Fulfillment</h2>
+              <p class="card-sub">Click any count to drill into matching profiles, or edit requirements inline.</p>
+            </div>
+            <div class="toolbar-controls">
+              <div class="search-box">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="11" cy="11" r="8"/>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                </svg>
+                <input id="homeSkillSearch" type="search" placeholder="Filter skills..." />
+              </div>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="data-table summary-table">
+              <thead>
+                <tr>
+                  <th>Skills</th>
+                  <th class="num-col">No. of Requirements</th>
+                  <th class="num-col">No. of Profiles on Hand</th>
+                  <th class="num-col">Customer Evaluation</th>
+                  <th class="num-col">Rejected</th>
+                  <th class="num-col">Onboarding</th>
+                  <th class="progress-col">Fulfillment</th>
+                  <th class="actions-col">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="summaryTableBody"></tbody>
+              <tfoot id="summaryTableFoot"></tfoot>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PAGE 2: PROFILES DIRECTORY ==================== -->
+      <section id="pageProfiles" class="page">
+        <header class="page-header">
+          <div>
+            <div class="eyebrow">CANDIDATE PIPELINE</div>
+            <h1>Uploaded Profiles Directory</h1>
+            <p class="page-subtitle">Manage candidate details, upload via Excel template, and update evaluation status in real time.</p>
+          </div>
+          <div class="header-actions">
+            <a href="/api/template/download" class="btn btn-secondary" download>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                <polyline points="14 2 14 8 20 8"/>
+                <line x1="12" y1="18" x2="12" y2="12"/>
+                <polyline points="9 15 12 18 15 15"/>
+              </svg>
+              Excel Template
+            </a>
+            <button class="btn btn-accent" id="openImportModalBtn">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/>
+                <line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+              Upload Excel
+            </button>
+            <a href="/api/export/profiles" class="btn btn-secondary" download>
+              Export (.xlsx)
+            </a>
+            <button class="btn btn-primary" id="openAddProfileBtn">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+              Add Profile
+            </button>
+          </div>
+        </header>
+
+        <!-- Filter & Bulk Bar -->
+        <div class="card filter-card">
+          <div class="filter-row">
+            <div class="search-box search-grow">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"/>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+              <input id="profileSearchInput" type="search" placeholder="Search by name, email, contact no, skills, or requirement..." />
+            </div>
+
+            <select id="profileSkillFilter" class="select-input" aria-label="Filter by skill">
+              <option value="">All Skills</option>
+            </select>
+
+            <select id="profileStatusFilter" class="select-input" aria-label="Filter by status">
+              <option value="">All Statuses</option>
+              <option value="Profiles on Hand">Profiles on Hand</option>
+              <option value="Customer Evaluation">Customer Evaluation</option>
+              <option value="Rejected">Rejected</option>
+              <option value="Onboarding">Onboarding</option>
+            </select>
+
+            <button class="btn btn-ghost" id="clearFiltersBtn">Reset Filters</button>
+          </div>
+
+          <!-- Bulk Action Bar (hidden unless rows selected) -->
+          <div class="bulk-bar hidden" id="bulkActionBar">
+            <span class="bulk-count" id="bulkSelectedCount">0 selected</span>
+            <div class="bulk-controls">
+              <select id="bulkStatusSelect" class="select-input select-sm">
+                <option value="">Change status to...</option>
+                <option value="Profiles on Hand">Profiles on Hand</option>
+                <option value="Customer Evaluation">Customer Evaluation</option>
+                <option value="Rejected">Rejected</option>
+                <option value="Onboarding">Onboarding</option>
+              </select>
+              <button class="btn btn-secondary btn-sm" id="applyBulkStatusBtn">Apply Status</button>
+              <button class="btn btn-danger btn-sm" id="applyBulkDeleteBtn">Delete Selected</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Profiles Table -->
+        <div class="card table-card">
+          <div class="table-wrap">
+            <table class="data-table profiles-table">
+              <thead>
+                <tr>
+                  <th class="check-col">
+                    <input type="checkbox" id="selectAllProfiles" aria-label="Select all visible profiles" />
+                  </th>
+                  <th>Name</th>
+                  <th>Contact No</th>
+                  <th>Email</th>
+                  <th>Skills</th>
+                  <th>Exp</th>
+                  <th>Requirement Mapped To</th>
+                  <th>Status</th>
+                  <th class="actions-col">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="profilesTableBody"></tbody>
+            </table>
+          </div>
+          <div class="table-footer">
+            <span id="profilesShowingText">Showing 0 profiles</span>
+            <span class="footer-hint">Status changes automatically recalculate the Home Demand Summary.</span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== MODAL: ADD / EDIT SKILL REQUIREMENT ==================== -->
+  <div class="modal-backdrop hidden" id="skillModalBackdrop">
+    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="skillModalTitle">
+      <div class="modal-header">
+        <h3 id="skillModalTitle">Add Skill Requirement</h3>
+        <button class="icon-btn" data-close-modal="skillModalBackdrop" aria-label="Close">&times;</button>
+      </div>
+      <form id="skillForm" class="modal-body">
+        <input type="hidden" id="skillEditId" />
+        <div class="form-field">
+          <label for="skillNameInput">Skill Name <span class="req">*</span></label>
+          <input id="skillNameInput" type="text" required placeholder="e.g., React / Frontend, Java / Spring Boot" />
+        </div>
+        <div class="form-field">
+          <label for="skillReqCountInput">No. of Requirements <span class="req">*</span></label>
+          <input id="skillReqCountInput" type="number" min="0" step="1" required value="1" />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="skillModalBackdrop">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="skillSubmitBtn">Save Requirement</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: ADD / EDIT PROFILE ==================== -->
+  <div class="modal-backdrop hidden" id="profileModalBackdrop">
+    <div class="modal modal-md" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+      <div class="modal-header">
+        <h3 id="profileModalTitle">Add Candidate Profile</h3>
+        <button class="icon-btn" data-close-modal="profileModalBackdrop" aria-label="Close">&times;</button>
+      </div>
+      <form id="profileForm" class="modal-body">
+        <input type="hidden" id="profileEditId" />
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="profName">Name <span class="req">*</span></label>
+            <input id="profName" type="text" required placeholder="Full Name" />
+          </div>
+          <div class="form-field">
+            <label for="profContact">Contact No</label>
+            <input id="profContact" type="text" placeholder="+1-555-0100" />
+          </div>
+          <div class="form-field">
+            <label for="profEmail">Email</label>
+            <input id="profEmail" type="email" placeholder="candidate@example.com" />
+          </div>
+          <div class="form-field">
+            <label for="profSkills">Skills <span class="req">*</span></label>
+            <input id="profSkills" type="text" list="skillsDatalist" required placeholder="e.g., React / Frontend" />
+            <datalist id="skillsDatalist"></datalist>
+          </div>
+          <div class="form-field">
+            <label for="profExp">Exp</label>
+            <input id="profExp" type="text" placeholder="e.g., 6 yrs" />
+          </div>
+          <div class="form-field">
+            <label for="profReqMapped">Requirement Mapped To</label>
+            <input id="profReqMapped" type="text" placeholder="e.g., REQ-101 - Customer Portal" />
+          </div>
+          <div class="form-field form-field-full">
+            <label for="profStatus">Status <span class="req">*</span></label>
+            <select id="profStatus" required>
+              <option value="Profiles on Hand">Profiles on Hand</option>
+              <option value="Customer Evaluation">Customer Evaluation</option>
+              <option value="Rejected">Rejected</option>
+              <option value="Onboarding">Onboarding</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal="profileModalBackdrop">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="profileSubmitBtn">Save Profile</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: UPLOAD EXCEL TEMPLATE ==================== -->
+  <div class="modal-backdrop hidden" id="importModalBackdrop">
+    <div class="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="importModalTitle">
+      <div class="modal-header">
+        <div>
+          <h3 id="importModalTitle">Upload Profiles via Excel Template</h3>
+          <p class="modal-sub">Supports <code>.xlsx</code> and <code>.csv</code> files with fields: Name, Contact No, Email, Skills, Exp, Requirement Mapped To, Status.</p>
+        </div>
+        <button class="icon-btn" data-close-modal="importModalBackdrop" aria-label="Close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="template-banner">
+          <div>
+            <strong>Need the exact format?</strong>
+            <span>Download the pre-formatted Excel template with dropdown status validation and instructions.</span>
+          </div>
+          <a href="/api/template/download" class="btn btn-secondary btn-sm" download>Download Template (.xlsx)</a>
+        </div>
+
+        <div class="dropzone" id="excelDropzone">
+          <input type="file" id="excelFileInput" accept=".xlsx,.csv" hidden />
+          <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          <div class="dropzone-title">Drop your Excel file here, or <button type="button" class="link-btn" id="browseFileBtn">browse computer</button></div>
+          <div class="dropzone-sub" id="selectedFileName">Accepts .xlsx or .csv</div>
+        </div>
+
+        <div id="importErrorBox" class="alert alert-error hidden"></div>
+
+        <div id="importPreviewSection" class="hidden">
+          <div class="preview-header">
+            <div>
+              <strong id="previewCountLabel">0 profiles ready to import</strong>
+              <span class="preview-hint">Review the parsed rows below before confirming.</span>
+            </div>
+            <div class="import-mode-group">
+              <label class="radio-pill">
+                <input type="radio" name="importMode" value="append" checked />
+                <span>Append to existing</span>
+              </label>
+              <label class="radio-pill">
+                <input type="radio" name="importMode" value="replace" />
+                <span>Replace all profiles</span>
+              </label>
+            </div>
+          </div>
+
+          <div id="importWarningsBox" class="alert alert-warn hidden"></div>
+
+          <div class="preview-table-wrap">
+            <table class="data-table compact-table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Contact No</th>
+                  <th>Email</th>
+                  <th>Skills</th>
+                  <th>Exp</th>
+                  <th>Requirement Mapped To</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="importPreviewBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="importModalBackdrop">Cancel</button>
+        <button type="button" class="btn btn-primary" id="commitImportBtn" disabled>Import Profiles</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
